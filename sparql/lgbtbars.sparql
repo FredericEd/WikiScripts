@@ -1,0 +1,17 @@
+#Map of LGBTQ bars
+#defaultView:Map
+
+SELECT DISTINCT ?barLabel ?bar (SAMPLE(?geo) AS ?geo) WHERE {
+  {?bar wdt:P31*/wdt:P279* wd:Q105321449 .}
+  # Get coordinates directly from the bar
+  { ?bar wdt:P625 ?geo . }
+  UNION
+  {
+    # If no direct coordinates, get them through location or administrative entity
+    ?bar ?p ?location .
+    FILTER(?p IN (wdt:P276, wdt:P131))
+    ?location wdt:P625 ?geo .
+  }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],mu,en,es". }
+}
+GROUP BY ?bar ?barLabel
