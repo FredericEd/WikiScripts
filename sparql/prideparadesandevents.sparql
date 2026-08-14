@@ -1,0 +1,19 @@
+#Map of pride parades
+#defaultView:Map
+
+SELECT DISTINCT ?eventLabel ?event (SAMPLE(?geo) AS ?geo) WHERE {
+  ?event wdt:P31*/wdt:P279* wd:Q129596243;
+  MINUS {
+    ?event wdt:P31 wd:Q136039983 # remove individual editions
+  } 
+  {
+    ?event wdt:P276 ?location. # Get coordinates from the location property
+  }
+  UNION
+  {
+    ?event wdt:P131 ?location. # If no location is set, get them through the administrative entity
+  }
+  ?location wdt:P625 ?geo . 
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],mu,en,es". }
+}
+GROUP BY ?event ?eventLabel
