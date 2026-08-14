@@ -1,0 +1,17 @@
+#Map of LGBT memorials or monuments
+#defaultView:Map
+
+SELECT DISTINCT ?monumentLabel ?monument (SAMPLE(?geo) AS ?geo) WHERE {
+  ?monument wdt:P31*/wdt:P279* wd:Q136703445 .
+  # Get coordinates directly from the monument
+  { ?monument wdt:P625 ?geo . }
+  UNION
+  {
+    # If no direct coordinates, get them through location or administrative entity
+    ?monument ?p ?location .
+    FILTER(?p IN (wdt:P276, wdt:P131))
+    ?location wdt:P625 ?geo .
+  }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],mu,en,es". }
+}
+GROUP BY ?monument ?monumentLabel
